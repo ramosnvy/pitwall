@@ -80,10 +80,10 @@ E o Ortiz mostra que a camada de processamento acoplada ao broker afeta a latên
 [aponte para a caixa de baixo]
 Então a lacuna é esta: nenhum combina os dois brokers com Channels e Pipelines, e nenhum mede o mecanismo interno contra um grupo de controle sem ele. Esse é o papel do modo Direct neste trabalho.""",
 
-# 6 --- bancada
+# 6 --- ambiente experimental
 """[2:45]
 
-Esta é a bancada. Ela tem cinco etapas, da esquerda para a direita.
+Este é o ambiente experimental. Ele tem cinco etapas, da esquerda para a direita.
 
 [etapa 1]
 Os dados são da OpenF1: telemetria real da corrida do Bahrein de 2024.
@@ -181,7 +181,7 @@ Cada decisão tem uma base: a documentação do fornecedor, a literatura ou uma 
 # 10 --- calibração
 """[1:05]
 
-Antes da coleta oficial, fiz uma calibração: medições de teste para acertar a bancada. Ela mostrou que o ambiente pesava mais do que as próprias arquiteturas.
+Antes da coleta oficial, fiz uma calibração: medições de teste para acertar o ambiente. Ela mostrou que o ambiente pesava mais do que as próprias arquiteturas.
 
 [da esquerda para a direita]
 Com cota de CPU, o broker RabbitMQ era estrangulado. Com núcleos exclusivos, o P99 dele caiu de 40 a 64%. Então passei a usar núcleos exclusivos.
@@ -192,7 +192,7 @@ Isso não tem nada a ver com a arquitetura. Então fiz duas coisas. Se o gerador
 
 [rodapé]
 [se der tempo] Também descartei o linger.ms zero: com ele, a mediana do Kafka passou de 400 ms já a 10 mil eventos por segundo.
-Esses dados da calibração não entram na análise. Serviram só para consertar a bancada.""",
+Esses dados da calibração não entram na análise. Serviram só para consertar o ambiente.""",
 
 # 11 --- validade das rodadas
 """[0:40]
@@ -250,7 +250,7 @@ E os modos continuaram iguais. A configuração muda os brokers, não os modos."
 [se der tempo] Juntando tudo numa tabela: onde cada combinação se sai melhor, o que ganha e o que custa.
 
 [linhas do RabbitMQ]
-O RabbitMQ com Direct ganha em carga baixa, com a menor latência da bancada, P99 de 2,3 ms. O custo é saturar em 60 mil.
+O RabbitMQ com Direct ganha em carga baixa, com a menor latência medida, P99 de 2,3 ms. O custo é saturar em 60 mil.
 Com Channels e Pipelines, o único caso próximo de um ganho foi a 40 mil: P99 6% menor, sem relevância.
 [se der tempo] Sem significância estatística, e custando de 4 a 9% mais CPU.
 

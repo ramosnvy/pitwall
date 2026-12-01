@@ -14,7 +14,7 @@ Pedro Augusto Ramos de Sousa · UTFPR Dois Vizinhos · Engenharia de Software
 0. [Suas anotações, explicadas sem complicação](#0-suas-anotações-explicadas-sem-complicação)
 1. [A história do trabalho em 2 minutos](#1-a-história-do-trabalho-em-2-minutos)
 2. [Conceitos que você precisa dominar](#2-conceitos-que-você-precisa-dominar)
-3. [A bancada, etapa por etapa](#3-a-bancada-etapa-por-etapa)
+3. [O ambiente experimental, etapa por etapa](#3-o-ambiente-experimental-etapa-por-etapa)
 4. [Configuração dos brokers e os dois cenários](#4-configuração-dos-brokers-e-os-dois-cenários)
 5. [Metodologia: protocolo, regras e calibração](#5-metodologia-protocolo-regras-e-calibração)
 6. [Resultados, um por um, com o porquê](#6-resultados-um-por-um-com-o-porquê)
@@ -73,7 +73,7 @@ A 2.1 apresenta, em sequência, **as ferramentas de medição que o trabalho tod
 **Dica:** esses três motivos viram as três contribuições do trabalho.
 - (i) Seis combinações medidas com grupo de controle.
 - (ii) Um protocolo com regras fixadas antes da coleta.
-- (iii) Uma bancada aberta.
+- (iii) Um ambiente experimental aberto.
 
 ---
 
@@ -111,7 +111,7 @@ O **ponto de saturação** é a maior carga sustentada, desde que todas as menor
 
 **Kafka: não saturou.**
 - Ocupou só **0,4 a 0,5 núcleo** até 400 mil, porque trabalha em lotes.
-- O ponto de saturação dele **fica acima do alcance da bancada**.
+- O ponto de saturação dele **fica acima da maior carga testada**.
 - A 200 mil ou mais, algumas rodadas foram invalidadas porque o **gerador** atrasou o envio (episódios de disco da VM). O limite ali é da máquina, não do Kafka.
 
 **E o mecanismo interno?** Não mudou o ponto de saturação em nenhum *broker*. O consumidor nunca foi o gargalo.
@@ -235,7 +235,7 @@ Ele roda num *container* com **4 núcleos exclusivos** (0 a 3) e aceita até **1
 
 ### 0.13 *Brokers* com um único nó?
 
-**Em uma frase:** cada *broker* rodou **como um servidor só**, sem *cluster*, porque **a bancada é uma única máquina**.
+**Em uma frase:** cada *broker* rodou **como um servidor só**, sem *cluster*, porque **o ambiente experimental é uma única máquina**.
 
 **Explicando:**
 - Em produção, Kafka e RabbitMQ costumam rodar em vários servidores (**nós**) que copiam as mensagens entre si (**replicação**), para não perder dados se um cair.
@@ -347,7 +347,7 @@ A combinação é feita com **soma e XOR**, operações em que **a ordem não mu
 | `linger.ms` = 0 deu P50 de **400 ms** já a 10 mil | Descartei esse valor do cenário ajustado |
 | A gravação em disco do RabbitMQ custava **48%** no P99 a 40 mil | Declarei como assimetria e criei o cenário ajustado para igualar |
 
-**O ponto principal:** esses dados **não entram na análise**. A calibração serviu para **consertar a bancada**, não para tirar conclusão. É a origem da frase "o ambiente pesou mais que a arquitetura", que concorda com Fu et al.
+**O ponto principal:** esses dados **não entram na análise**. A calibração serviu para **consertar o ambiente**, não para tirar conclusão. É a origem da frase "o ambiente pesou mais que a arquitetura", que concorda com Fu et al.
 
 ---
 
@@ -544,7 +544,7 @@ A combinação é feita com **soma e XOR**, operações em que **a ordem não mu
 
 **A lacuna.** Os trabalhos relacionados comparam os brokers isoladamente, muitas vezes em Java; nenhum combina RabbitMQ e Kafka com Channels e Pipelines numa avaliação unificada, e **nenhum mede o mecanismo interno contra um grupo de controle sem ele**.
 
-**O que eu fiz.** Uma bancada com **6 combinações** (2 brokers × 3 modos: **Direct**, Channels, Pipelines), onde o Direct é o **grupo de controle** (sem mecanismo interno). Carga real de telemetria de F1 (OpenF1), reamostrada a 100 Hz e com a frota multiplicada, publicada em **malha aberta** de 10 mil a 400 mil eventos/s. Dois cenários de configuração: **padrão** (valores de fábrica) e **ajustado** (recomendação de cada fornecedor). 10 repetições por combinação e carga, regras de análise fixadas **antes** da coleta.
+**O que eu fiz.** Um ambiente experimental com **6 combinações** (2 brokers × 3 modos: **Direct**, Channels, Pipelines), onde o Direct é o **grupo de controle** (sem mecanismo interno). Carga real de telemetria de F1 (OpenF1), reamostrada a 100 Hz e com a frota multiplicada, publicada em **malha aberta** de 10 mil a 400 mil eventos/s. Dois cenários de configuração: **padrão** (valores de fábrica) e **ajustado** (recomendação de cada fornecedor). 10 repetições por combinação e carga, regras de análise fixadas **antes** da coleta.
 
 **O que eu descobri.**
 1. **Channels e Pipelines não fizeram diferença no desempenho e pioraram o custo.** Latência, throughput, saturação e memória iguais nos 3 modos; CPU do consumidor de **1,9 a 3,3×** maior no Kafka (+4 a 9% no RabbitMQ). Motivo: o processamento custa **0,12 µs por evento**; quem limita é o broker; não há trabalho acumulado para paralelizar.
@@ -555,7 +555,7 @@ A combinação é feita com **soma e XOR**, operações em que **a ordem não mu
 
 **Frase-síntese:** *o broker decide o desempenho; o mecanismo interno, nesta carga, decide só o custo.*
 
-**Contribuições** (como estão na Introdução): (i) comparação das 6 combinações sob o mesmo protocolo, com grupo de controle, em dois cenários; (ii) protocolo de medição com critérios de validade e análise registrados antes da coleta; (iii) bancada aberta (código, scripts e dados no GitHub `ramosnvy/pitwall`; tags `cenario-padrao-v1.2` e `cenario-ajustado-v1.1`).
+**Contribuições** (como estão na Introdução): (i) comparação das 6 combinações sob o mesmo protocolo, com grupo de controle, em dois cenários; (ii) protocolo de medição com critérios de validade e análise registrados antes da coleta; (iii) ambiente experimental aberto (código, scripts e dados no GitHub `ramosnvy/pitwall`; tags `cenario-padrao-v1.2` e `cenario-ajustado-v1.1`).
 
 ---
 
@@ -612,7 +612,7 @@ A combinação é feita com **soma e XOR**, operações em que **a ordem não mu
 
 ---
 
-## 3. A bancada, etapa por etapa
+## 3. O ambiente experimental, etapa por etapa
 
 (É a **Figura 1** do texto / slide 6.)
 
@@ -762,7 +762,7 @@ A combinação é feita com **soma e XOR**, operações em que **a ordem não mu
 **Throughput — as seis linhas coincidem:**
 - Em malha aberta, toda combinação processa **exatamente a carga oferecida** enquanto a sustenta (diferença < 0,1%). O throughput medido **não distingue**; o que distingue é o **ponto de saturação**, decidido pela latência.
 - **RabbitMQ sustenta 60 mil** nos 3 modos (5,4 milhões de eventos por rodada de 90 s) e **falha a 80 mil** (P99 > 50 ms).
-- **Kafka sustenta 400 mil** nos 3 modos (36 milhões por rodada) — **o ponto de saturação dele fica acima do alcance da bancada** (não foi localizado; só limitado por baixo).
+- **Kafka sustenta 400 mil** nos 3 modos (36 milhões por rodada) — **o ponto de saturação dele fica acima da maior carga testada** (não foi localizado; só limitado por baixo).
 - **Em nenhum broker o modo mudou o ponto de saturação.**
 
 ### 6.3 Uso de recursos (Figura 3)
@@ -807,7 +807,7 @@ A combinação é feita com **soma e XOR**, operações em que **a ordem não mu
 
 | Broker | Modo | Onde se sai melhor | O que ganha | O que custa |
 |---|---|---|---|---|
-| RabbitMQ | Direct | Carga baixa: até 20 mil (P99) e 60 mil (P50) | Menor latência da bancada: P99 2,3 ms a 10 mil | Broker no limite de CPU; satura em 60 mil |
+| RabbitMQ | Direct | Carga baixa: até 20 mil (P99) e 60 mil (P50) | Menor latência medida: P99 2,3 ms a 10 mil | Broker no limite de CPU; satura em 60 mil |
 | RabbitMQ | Channels | 40 mil | P99 6% menor, sem relevância | CPU 1,04–1,07× |
 | RabbitMQ | Pipelines | 40 mil | P99 6% menor, sem relevância | CPU 1,06–1,09× |
 | Kafka | Direct | Carga alta: 40 a 400 mil | P99 5,5–6,1 ms até 400 mil, 0,4–0,5 núcleo de broker | P50 de 3 ms; mais memória no broker |
@@ -819,10 +819,10 @@ A combinação é feita com **soma e XOR**, operações em que **a ordem não mu
 - **RabbitMQ Channels:** cargas intermediárias, quando o broker começa a acumular fila; a 40 mil foi o único caso com P99 abaixo do Direct, a custo de só 4–7% de CPU. Candidato natural quando o processamento tem **espera própria** (gravar, chamar serviço) — **deduzido**.
 - **RabbitMQ Pipelines:** como o Channels, com um pouco mais de CPU; encaixa-se quando a entrada é **fluxo de bytes a interpretar em lote** — **deduzido** do propósito.
 - **Kafka Direct:** toda a faixa medida — **medido**. O cliente entrega de uma fila local, o processamento termina antes do próximo pedido.
-- **Kafka Channels:** sem cenário favorável na bancada; encaixa-se quando o processamento é **bem mais longo** que o custo da troca de thread ou **espera algo** — **deduzido** (e apoiado pelo estudo preliminar).
+- **Kafka Channels:** sem cenário favorável nos experimentos; encaixa-se quando o processamento é **bem mais longo** que o custo da troca de thread ou **espera algo** — **deduzido** (e apoiado pelo estudo preliminar).
 - **Kafka Pipelines:** o mais caro (3–10% acima do Channels); só quando o processamento trabalha **sobre bytes em lote** — **deduzido**.
 
-> O texto diz explicitamente: *os cenários de Channels e Pipelines fora da bancada são deduzidos do custo medido e do propósito de cada ferramenta, e não foram medidos.* Se a banca perguntar, **diga isso com tranquilidade** — é honestidade científica.
+> O texto diz explicitamente: *os cenários favoráveis a Channels e Pipelines não foram medidos. Eles são deduzidos do custo medido e do propósito de cada ferramenta.* Se a banca perguntar, **diga isso com tranquilidade** — é honestidade científica.
 
 ---
 
@@ -905,7 +905,7 @@ São os dois brokers mais usados e os mais comparados na literatura (Dobbelaere,
 **4. Por que Fórmula 1? O trabalho é sobre F1?**
 Não; o trabalho **não analisa as corridas**. A OpenF1 dá dados **reais, públicos e reproduzíveis**, com **muitas fontes simultâneas e ordenadas** — o mesmo formato de uma frota de IoT ou de monitoramento.
 
-### 9.2 Sobre a bancada e as decisões
+### 9.2 Sobre o ambiente experimental e as decisões
 
 **5. Por que ter o modo Direct?**
 É o **grupo de controle**. Sem ele, eu só poderia comparar "Kafka com Channels" contra "RabbitMQ com Channels" e saberia que o broker importa, mas **não se o Channels ajudou ou atrapalhou**. É a contribuição que nenhum trabalho relacionado tem.
@@ -1113,7 +1113,7 @@ Sim: código, scripts, configurações e resultados brutos estão no GitHub (`ra
 | 3 | Objetivos | 0:45 | Objetivo geral + 4 específicos; Direct como controle |
 | 4 | Conceitos principais | 1:15 | Kafka lotes × RabbitMQ individual; Channels objetos × Pipelines bytes; P99 e malha aberta |
 | 5 | Trabalhos relacionados | 0:50 | A lacuna: nenhum com grupo de controle |
-| 6 | Bancada experimental | 1:30 | As 5 etapas; um leitor por faixa (ordem); digest |
+| 6 | Ambiente experimental | 1:30 | As 5 etapas; um leitor por faixa (ordem); digest |
 | 7 | Ambiente e medição | 0:45 | Núcleos exclusivos; como a latência é medida; banco fora da medida |
 | 8 | Metodologia | 1:15 | Dois cenários; **assimetria declarada**; regras prévias |
 | 9 | Como garanti uma comparação justa | 1:30 | Os 4 blocos e a base de cada decisão |

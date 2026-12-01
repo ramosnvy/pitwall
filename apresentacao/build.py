@@ -315,8 +315,8 @@ caixa(s, 0.95, 5.3, 11.4, 1.1,
       tam=18, ancora=MSO_ANCHOR.MIDDLE)
 
 # --- 6. bancada -----------------------------------------------------------------
-s = novo_slide("Bancada experimental",
-               "[1:30] Esta é a bancada, da esquerda para a direita. A telemetria da OpenF1 é baixada uma "
+s = novo_slide("Ambiente experimental",
+               "[1:30] Este é o ambiente experimental, da esquerda para a direita. A telemetria da OpenF1 é baixada uma "
                "vez e reamostrada a 100 Hz, com a frota multiplicada para chegar a centenas de milhares "
                "de eventos por segundo sem comprimir o tempo. O gerador publica em malha aberta num broker, "
                "em quatro faixas, e cada carro fica sempre na mesma faixa, pela mesma função nos dois "
@@ -327,7 +327,7 @@ s = novo_slide("Bancada experimental",
                "volta a receber. Os três chamam o mesmo código de processamento, e cada rodada gera um "
                "digest do resultado: se as seis combinações não produzirem o mesmo digest, houve perda, "
                "duplicação ou quebra de ordem.")
-imagem(s, "fig_bancada.png", 0.6, 1.75, h=4.85, alt="Arquitetura da bancada e os três modos de processamento")
+imagem(s, "fig_bancada.png", 0.6, 1.75, h=4.85, alt="Arquitetura do ambiente experimental e os três modos de processamento")
 itens = [("Dados", "OpenF1, Bahrein 2024, reamostrado a 100 Hz, frota multiplicada"),
          ("Gerador", "malha aberta, até 400 mil eventos/s"),
          ("Broker", "4 faixas pela mesma função (CRC32); um leitor por faixa, para manter a ordem de cada carro"),
